@@ -44,7 +44,7 @@ pub fn run(ip: &str, grip: Option<Grip>, device: Option<i32>) -> RobotResult<()>
             }).unwrap_or([f64::NAN;16]);
             // Estimate measured joint velocity from successive measured joint
             // positions. Never substitute desired joints or command velocity.
-            let q: Option<[f64;7]> = obs.meas.q.as_ref().map(|q| std::array::from_fn(|i| q[i]));
+            let q: Option<[f64; 7]> = obs.joint.meas.q.as_ref().map(|q| std::array::from_fn(|i| q[i]));
             let still = match (q, previous_q) {
                 (Some(a),Some(b)) if raw_dt > 0. && raw_dt <= 0.01 =>
                     (0..7).all(|i| (a[i]-b[i]).abs() <= crate::MAX_START_SPEED_RAD_S*raw_dt),
