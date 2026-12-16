@@ -12,7 +12,7 @@ cd MMIC-2026
 开发包由系统管理员安装。初始化脚本在工作区创建开发环境，不改 shell 启动文件、内核或实时权限。
 
 ```bash
-sudo apt-get install build-essential pkg-config curl ca-certificates python3-venv libsdl2-dev
+sudo apt-get install build-essential pkg-config curl ca-certificates python3-venv libsdl2-dev libfontconfig-dev
 ./scripts/setup-dev.sh
 source scripts/dev-env.sh
 ./scripts/check-host.sh

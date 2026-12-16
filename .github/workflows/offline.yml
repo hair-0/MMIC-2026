@@ -25,7 +25,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libsdl2-dev
+          sudo apt-get install -y libsdl2-dev libfontconfig-dev
           scripts/test-sdl.sh
       - run: python -m unittest discover -s XboxArm -v
       - run: python -m unittest discover -s franka-control -v

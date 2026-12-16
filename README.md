@@ -60,7 +60,7 @@ MANUAL → ADVANCE → CLOSING → RETURN → MANUAL
 
 ```bash
 sudo apt-get update
-sudo apt-get install build-essential pkg-config curl ca-certificates python3-venv libsdl2-dev
+sudo apt-get install build-essential pkg-config curl ca-certificates python3-venv libsdl2-dev libfontconfig-dev
 ./scripts/setup-dev.sh
 source scripts/dev-env.sh
 ls -l franka-control/target/release/franka-control
