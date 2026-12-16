@@ -31,7 +31,7 @@ const MIN_SCALE: f64 = 0.01;
 const MAX_SCALE: f64 = 0.5;
 
 fn usage() -> &'static str {
-    "usage:\n  franka-control status [robot_ip]\n  franka-control raw [robot_ip]\n  franka-control recover [robot_ip]\n  franka-control nudge <joint 1-7> <delta_rad> <speed_scale 0.01-0.5> [robot_ip]\n  franka-control advance <joint 1-7> <total_delta_rad> <max_step_rad> <step_seconds> [robot_ip]\n  franka-control hold [cycles] [robot_ip]\n  franka-control ramp <joint 1-7> <delta_rad> <cycles 50-5000> [robot_ip]\n  franka-control wasd [robot_ip]          interactive Cartesian jog (W/A/S/D, Q/Esc/Ctrl+C quit)\n  franka-control wasd --selftest [robot_ip]\n  franka-control xbox-list\n  franka-control xbox-test [--device INDEX]\n  franka-control xbox [robot_ip] [--device INDEX] [--grip-min-mm N --grip-max-mm N]   direct Xbox controller Cartesian jog (X or Q/Esc/Ctrl+C stop)"
+    "usage:\n  franka-control keyboard-test   offline terminal key events (Q/Esc/Ctrl+C quit)\n  franka-control status [robot_ip]\n  franka-control raw [robot_ip]\n  franka-control recover [robot_ip]\n  franka-control nudge <joint 1-7> <delta_rad> <speed_scale 0.01-0.5> [robot_ip]\n  franka-control advance <joint 1-7> <total_delta_rad> <max_step_rad> <step_seconds> [robot_ip]\n  franka-control hold [cycles] [robot_ip]\n  franka-control ramp <joint 1-7> <delta_rad> <cycles 50-5000> [robot_ip]\n  franka-control wasd [robot_ip]          interactive Cartesian jog (W/A/S/D, Q/Esc/Ctrl+C quit)\n  franka-control wasd --selftest [robot_ip]\n  franka-control xbox-list\n  franka-control xbox-test [--device INDEX]\n  franka-control xbox [robot_ip] [--device INDEX] [--grip-min-mm N --grip-max-mm N]   direct Xbox controller Cartesian jog (X or Q/Esc/Ctrl+C stop)"
 }
 
 
@@ -57,6 +57,7 @@ fn main() -> RobotResult<()> {
     };
 
     match command {
+        "keyboard-test" if args.len() == 1 => wasd::diagnostic(),
         "status" => {
             let ip = args.get(1).map(String::as_str).unwrap_or(DEFAULT_ROBOT_IP);
             let mut robot = FrankaEmika::new(ip);

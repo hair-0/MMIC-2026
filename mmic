@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+
+usage() {
+    cat <<'HELP'
+在仓库根目录运行下列命令。安装和离线检查都不会连接机械臂。
+
+  ./mmic install                   安装 Ubuntu 24.04 依赖并构建程序
+  ./mmic keyboard-test             检查终端的 W/A/S/D 事件，Q 退出
+  ./mmic demo                      运行离线抓取演示
+  ./mmic xbox-list                 列出手柄及编号
+  ./mmic xbox-test --device 编号   测试手柄，Ctrl+C 退出
+
+以下命令连接真机，请先阅读 README.md 中的现场检查要求。
+  ./mmic status IP                 只读状态
+  ./mmic xbox IP --device 编号     实机手柄控制，Q 请求退出
+    可选参数：--grip-min-mm 下限 --grip-max-mm 上限
+HELP
+}
+
+bad_args() {
+    usage >&2
+    exit 2
+}
+
+case "${1:-}" in
+    help|-h|--help|'') usage; exit 0 ;;
+    install)
+        [[ $# == 1 ]] || bad_args
+        exec ./scripts/install.sh ;;
+    demo)
+        [[ $# == 1 ]] || bad_args
+        exec python3 XboxArm/demo.py ;;
+    keyboard-test|xbox-list)
+        [[ $# == 1 ]] || bad_args ;;
+    xbox-test)
+        [[ $# == 3 && $2 == --device && $3 =~ ^[0-9]+$ ]] || bad_args ;;
+    status|xbox)
+        # Require an explicit destination, even though the raw controller has a default.
+        if ! python3 -c 'import ipaddress, sys; ipaddress.IPv4Address(sys.argv[1])' "${2:-}" 2>/dev/null; then
+            echo '请显式填写控制柜的 IPv4 地址。' >&2
+            exit 2
+        fi
+        if [[ $1 == status ]]; then
+            [[ $# == 2 ]] || bad_args
+        else
+            [[ ${3:-} == --device && ${4:-} =~ ^[0-9]+$ ]] || bad_args
+        fi ;;
+    *) bad_args ;;
+esac
+
+source scripts/dev-env.sh
+controller=./franka-control/target/release/franka-control
+if [[ ! -x $controller ]]; then
+    echo '未找到控制器，请先运行 ./mmic install' >&2
+    exit 1
+fi
+exec "$controller" "$@"

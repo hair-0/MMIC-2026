@@ -81,6 +81,26 @@ impl Drop for RawModeGuard {
     }
 }
 
+/// Observe the same unmodified terminal events as the WASD listener, without FCI.
+pub(crate) fn diagnostic() -> RobotResult<()> {
+    let _guard = RawModeGuard::new()?;
+    println!("离线键盘测试。请依次按下并松开 W A S D，按 Q / Esc / Ctrl+C 退出。\r");
+    loop {
+        let event = event::read().map_err(|e| crate::invalid(format!("keyboard: {e}")))?;
+        let Event::Key(key) = event else { continue };
+        match key.code {
+            KeyCode::Esc | KeyCode::Char('q' | 'Q') => return Ok(()),
+            KeyCode::Char('c' | 'C') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+                return Ok(());
+            }
+            KeyCode::Char(c) if "wasdWASD".contains(c) => {
+                println!("{} {:?}\r", c.to_ascii_uppercase(), key.kind);
+            }
+            _ => {}
+        }
+    }
+}
+
 fn spawn_keyboard_listener(
     keys: Arc<AtomicU8>,
     quit: Arc<AtomicBool>,

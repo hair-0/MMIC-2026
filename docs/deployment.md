@@ -2,33 +2,30 @@
 
 ## Ubuntu 24.04 开发机
 
-首次检出时明确指定项目分支。已有工作区可直接从根目录执行环境初始化。
+首次使用请按[安装指南](install.md)执行 `./mmic install`。日常运行使用 [README 中的命令](../README.md)，`./mmic` 会自动加载项目环境。
+
+需要直接调用 Cargo 或检查开发环境时，从仓库根目录运行以下命令。
 
 ```bash
-git clone --branch main git@github.com:hair-0/MMIC-2026.git
-cd MMIC-2026
-```
-
-开发包由系统管理员安装。初始化脚本在工作区创建开发环境，不改 shell 启动文件、内核或实时权限。
-
-```bash
-sudo apt-get install build-essential pkg-config curl ca-certificates python3-venv libsdl2-dev libfontconfig-dev
-./scripts/setup-dev.sh
 source scripts/dev-env.sh
-./scripts/check-host.sh
+python3 -m unittest discover -s XboxArm -v
+python3 -m unittest discover -s franka-control -v
 ./scripts/test-sdl.sh
+./scripts/test-cli.sh
 cd franka-control
-cargo run --release --locked -- xbox-list
-cargo run --release --locked -- xbox-test
+cargo test --locked
+cargo clippy --locked --all-targets
 ```
 
-每个新终端先在根目录加载 `scripts/dev-env.sh`。它设置本地 Cargo、rustup、Python 虚拟环境、状态套接字路径。Rust 安装器来源为 [rustup](https://rustup.rs/)。首次完整构建通过后脚本会按 rustup 分发清单日期固定 nightly，并使用固定版本复测。将更新过的 rust-toolchain.toml 与 Cargo.lock 一同保存。安装失败时不能将未验证的 nightly 日期当作已固定版本。
+开发者可在根目录另行运行 `./scripts/setup-dev.sh` 做完整构建。与日常安装相比，它还会构建调试版、执行测试和 Clippy，并在工具链设为浮动 nightly 时尝试将 `franka-control/rust-toolchain.toml` 固定到验证过的发行日期。日常的 `./mmic install` 不会修改这个文件。
 
-离线部署可在相同架构和发行版的联网机器先运行初始化，复制已验证的 `.dev/cargo`、`.dev/rustup`、工具链文件和锁文件到目标工作区，保持原有工具链目录结构。不要复制虚拟环境。按需用 `PIP_NO_INDEX=1 PIP_FIND_LINKS=/path/to/wheels` 提供 pygame wheel。设置 `CARGO_NET_OFFLINE=true` 后重跑脚本。仅提供通过校验的安装器路径 `MMIC_RUSTUP_INIT` 不能代替完整工具链和 crate 缓存。若缺少网络且没有缓存，先运行独立 SDL 测试。
+### 离线部署
+
+离线部署可在相同架构和发行版的联网机器先运行初始化，复制已验证的 `.dev/cargo`、`.dev/rustup`、工具链文件和锁文件到目标工作区，保持原有工具链目录结构。不要复制虚拟环境。按需用 `PIP_NO_INDEX=1 PIP_FIND_LINKS=/path/to/wheels` 提供 pygame wheel。目标机须已安装[系统包](install.md)。运行 `CARGO_NET_OFFLINE=true ./mmic install`。仅提供通过校验的安装器路径 `MMIC_RUSTUP_INIT` 不能代替完整工具链和 crate 缓存。若缺少网络且没有缓存，先运行独立 SDL 测试。
 
 ### 解释预检结果
 
-`check-host.sh` 汇总开发工具、Docker、实时调度和手柄可见性。任一检查失败都会返回非零状态。pygame 仅供 Python 对照工具使用，缺少它不影响原生 SDL2。普通开发机没有实时权限或手柄时仍可执行离线测试。若缺少 rustup 或 crate 下载失败，请先确认 DNS 和软件源是否可用。
+在根目录运行 `./scripts/check-host.sh` 汇总开发工具、Docker、实时调度和手柄可见性。任一检查失败都会返回非零状态。pygame 仅供 Python 对照工具使用，缺少它不影响原生 SDL2。普通开发机没有实时权限或手柄时仍可执行离线测试。若缺少 rustup 或 crate 下载失败，请先确认 DNS 和软件源是否可用。
 
 ### 单独验证 ROS 监控包
 
@@ -68,9 +65,10 @@ cargo build --release --locked
 docker compose -f docker/compose.yaml logs --tail=30 monitor
 ```
 
-启动监控后没有数据时，`/diagnostics` 显示 `STALE`。若一直没有数据，在**启动 Rust 控制器的终端**确认已加载 `scripts/dev-env.sh`，并在根目录检查以下两项。
+启动监控后没有数据时，`/diagnostics` 显示 `STALE`。若一直没有数据，确认使用了 `./mmic xbox`。若直接启动 Rust 二进制文件，需先加载 `scripts/dev-env.sh`。在项目根目录核对以下路径。
 
 ```bash
+source scripts/dev-env.sh
 printf '%s\n' "$MMIC_STATE_SOCKET"  # 应指向本工作区的 .run/state.sock
 test -S .run/state.sock && echo '监控接收端已绑定'
 ```

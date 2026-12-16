@@ -13,7 +13,7 @@
 
 ## 构建与离线测试
 
-请先按[部署指南](../docs/deployment.md)安装 Rust、SDL2 开发包和构建工具。以下测试不连接机械臂。
+Ubuntu 24.04 用户请按[安装指南](../docs/install.md)执行 `./mmic install`，然后按照[首页](../README.md)的步骤操作。以下为 [Windows](../docs/deployment.md#windows-诊断机) 离线测试命令。
 
 ```powershell
 python -m unittest discover -s XboxArm -v
@@ -30,6 +30,8 @@ Python 演示器有独立的按键约定。两端共用 `XboxArm/return_cases.cs
 生产程序通过本机 SDL2 GameController 读取手柄。Python 脚本仅用于诊断对照。先运行 `franka-control xbox-list` 和 `franka-control xbox-test`，这两个命令不会连接机械臂。多设备时用 `--device INDEX` 选择本次枚举的设备，参见[手柄排查指南](../docs/xbox-troubleshooting.md)。
 
 夹爪默认使用机械臂 IP，可用 `FRANKA_GRIPPER_IP` 单独设置。确保夹爪状态 UDP 流可达，且当前目录能创建会话日志。
+
+Ubuntu 用户完成[首页的手柄和实机检查](../README.md)后，如需自动抓取，在第 5 步命令末尾同时添加 `--grip-min-mm 下限 --grip-max-mm 上限`，将上下限换成实测校准的毫米数。先阅读下方自动流程，特别注意松开 A 后仍会继续前进。以下为 Windows 命令。
 
 ```powershell
 # 仅手动模式
@@ -73,6 +75,11 @@ python analyze_log.py (Get-ChildItem xbox-*.csv).FullName
 ```
 
 ## WASD 终端控制
+
+在项目根目录用 `./mmic keyboard-test` 离线检查终端事件。Windows 构建可在本目录用 `.\target\release\franka-control.exe keyboard-test`。按 Q 退出。
+
+> [!WARNING]
+> 以下 `wasd` 命令会连接真机，`wasd --selftest` 会自动请求运动。当前程序依赖松键事件且没有按键超时保护。请勿在 Ubuntu 上使用 WASD 控制真机。Windows 操作员也须先验证松键行为和停止方式。
 
 ```powershell
 .\target\release\franka-control.exe wasd 172.16.0.2

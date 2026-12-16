@@ -1,5 +1,14 @@
 # Panda 控制与只读监控
 
+```mermaid
+flowchart LR
+    X[Xbox 蓝牙或 USB] --> S[SDL2] --> R[宿主机 Rust 控制器]
+    R <-->|FCI 专用有线网卡| P[Franka Panda]
+    R -->|Linux Xbox 会话单向状态| B[Humble 容器中的 ROS 2 桥接]
+    B --> V[TF 和 RViz2]
+    B --> G[rosbag2 录制与回放]
+```
+
 Ubuntu 24.04 宿主机直接访问手柄和机器人专用网卡。生产控制路径为 SDL2 GameController → Rust 输入线程 → 控制状态机 → FCI。SDL2 的小型 C 适配层只负责枚举和采样，逻辑按键、触发器归一化、设备选择和断连处理由 Rust 管理。原 Python 工具可单独对照。
 
 第一阶段保留当前 Rust FCI 实现。老款 Panda（FER）的 Desk System Version 尚未核实。部署前需要按 [Franka 兼容说明](https://frankarobotics.github.io/docs/compatibility.html)核对机器人与夹爪协议，并验证当前驱动实现。RViz 能显示模型不能证明驱动可用。
