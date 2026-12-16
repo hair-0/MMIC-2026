@@ -114,7 +114,7 @@ mod tests {
         });
         let reader = queue.clone();
         let dest = path.clone();
-        let worker = thread::spawn(move || publish(&reader, dest));
+        let worker = thread::spawn(move || publish(&reader, dest).expect("publish test telemetry"));
         let mut stream = Stream { queue, join: Some(worker), last: None };
         let c = Controller::new(Instant::now(), None);
         let mut pose = [0.;16];
@@ -134,5 +134,7 @@ mod tests {
         assert_eq!(msg["buttons"].as_array().unwrap().len(), 15);
         assert_eq!(msg["q"].as_array().unwrap().len(), 7);
         assert_eq!(msg["v"], 1);
+        stream.queue.done.store(true, Ordering::Release);
+        stream.join.take().unwrap().join().expect("telemetry worker panicked");
     }
 }
