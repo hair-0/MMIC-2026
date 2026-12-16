@@ -1,0 +1,18 @@
+name: mmic
+services:
+  monitor:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.humble
+    network_mode: none
+    user: "${MMIC_UID:-1000}:${MMIC_GID:-1000}"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      HOME: /tmp
+      ROS_LOCALHOST_ONLY: "1"
+      ROS_DOMAIN_ID: "47"
+      MMIC_STATE_SOCKET: /run/mmic/state.sock
+    volumes:
+      - ../.run:/run/mmic
+      - ../bags:/bags

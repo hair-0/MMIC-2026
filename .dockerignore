@@ -1,0 +1,9 @@
+**
+!ros2_ws/
+!ros2_ws/src/
+!ros2_ws/src/mmic_bridge/
+!ros2_ws/src/mmic_bridge/**
+!docker/
+!docker/entrypoint.sh
+**/__pycache__/
+**/*.pyc

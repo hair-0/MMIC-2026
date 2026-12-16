@@ -1,0 +1,50 @@
+name: Offline control checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  controller:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          vcpkg install sdl2:x64-windows
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $prefix = "$env:VCPKG_INSTALLATION_ROOT\installed\x64-windows"
+          "SDL2_DIR=$prefix" >> $env:GITHUB_ENV
+          "$prefix\bin" >> $env:GITHUB_PATH
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsdl2-dev
+          scripts/test-sdl.sh
+      - run: python -m unittest discover -s XboxArm -v
+      - run: python -m unittest discover -s franka-control -v
+      - working-directory: franka-control
+        run: rustup show active-toolchain
+      - working-directory: franka-control
+        run: cargo check --locked
+      - working-directory: franka-control
+        run: cargo test --locked
+      - working-directory: franka-control
+        run: cargo clippy --locked --all-targets
+      - working-directory: franka-control
+        run: cargo build --locked --release
+      - working-directory: franka-control
+        run: cargo run --release --locked -- xbox-list
+  humble:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f docker/compose.yaml config -q
+      - run: docker compose -f docker/compose.yaml build
+      - run: docker compose -f docker/compose.yaml run --rm --no-deps monitor python3 /ws/src/mmic_bridge/test/smoke.py

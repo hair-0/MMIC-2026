@@ -1,0 +1,21 @@
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Fixed Frame: panda_link0
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Cell Size: 0.1
+      Enabled: true
+    - Class: rviz_default_plugins/RobotModel
+      Name: Panda
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /robot_description
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/Pose
+      Name: TCP
+      Enabled: true
+      Topic:
+        Value: /mmic/tcp_pose

@@ -1,0 +1,5 @@
+# franka_rust / robot_behavior use nightly language features.
+[toolchain]
+channel = "nightly"
+profile = "minimal"
+components = ["clippy", "rustfmt"]
