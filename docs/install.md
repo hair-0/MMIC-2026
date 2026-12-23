@@ -1,4 +1,6 @@
-# Ubuntu 24.04 依赖与安装
+# Ubuntu 24.04 宿主机依赖与安装
+
+只做团队离线开发请直接使用[开发容器](development.md)，无需执行本页的宿主机安装。
 
 [返回操作指南](../README.md) · [Windows 构建](deployment.md#windows-诊断机) · [工控机部署](deployment.md)
 
@@ -29,7 +31,7 @@ cd MMIC-2026
 | [Cargo.lock](../franka-control/Cargo.lock) 中的依赖 | 编译生成 `franka-control/target/release/franka-control` |
 | pygame 2.6.1 | 尝试装入 `.venv/`，仅用于可选 Python 手柄诊断。安装失败不影响原生手柄控制 |
 
-[安装脚本](../scripts/install.sh)只为缺少的系统包调用 sudo。它不会启动控制程序，也不会配置内核、网卡、实时权限、蓝牙配对或 Docker。控制器可以独立运行。需要录制、回放或 RViz 时，另见 [Docker 和 ROS 2 Humble](deployment.md#humble-监控容器)。
+[安装脚本](../scripts/install.sh)只为缺少的系统包调用 sudo。它不会启动控制程序，也不会配置内核、网卡、实时权限、蓝牙配对或 Docker。控制器可以独立运行。需要录制、回放或 RViz 时，另见 [Docker 和 ROS 2 Jazzy](deployment.md#jazzy-监控容器)。
 
 ## 安装遇到问题
 

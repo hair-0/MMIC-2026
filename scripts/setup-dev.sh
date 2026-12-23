@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
+if [[ ${MMIC_DEV_CONTAINER:-} == 1 ]]; then
+    echo '容器内请使用 ./mmic dev-check' >&2
+    exit 2
+fi
 if (( $# > 1 )) || [[ $# == 1 && $1 != --release-only ]]; then
     echo 'Usage: scripts/setup-dev.sh [--release-only]' >&2
     exit 2
@@ -46,7 +50,7 @@ else
     echo "rustup unavailable. Offline: provide verified MMIC_RUSTUP_INIT and pre-populated .dev/." >&2
     missing=1
 fi
-if ! "$FRANKA_PYTHON" -m pip install --disable-pip-version-check --retries 1 --timeout 10 --only-binary=:all: pygame==2.6.1; then
+if ! "$FRANKA_PYTHON" -m pip install --disable-pip-version-check --retries 1 --timeout 10 --only-binary=:all: --require-hashes -r docker/requirements.txt; then
     echo 'Optional Python diagnostics unavailable. Native SDL2 is independent.' >&2
 fi
 ((missing == 0)) || exit 1
@@ -63,11 +67,3 @@ cargo test --locked
 cargo clippy --locked --all-targets
 cargo build --locked
 cargo build --release --locked
-if [[ "$channel" == nightly ]]; then
-    # rustup's manifest date identifies the actual distribution, unlike rustc's commit date.
-    manifest="$(rustc --print sysroot)/lib/rustlib/multirust-channel-manifest.toml"
-    date=$(python3 -c 'import sys,tomllib; print(tomllib.load(open(sys.argv[1],"rb"))["date"])' "$manifest")
-    ensure_toolchain "nightly-$date"
-    sed -i "s/^channel = \"nightly\"/channel = \"nightly-$date\"/" rust-toolchain.toml
-    cargo test --locked
-fi

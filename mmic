@@ -6,7 +6,9 @@ usage() {
     cat <<'HELP'
 在仓库根目录运行下列命令。安装和离线检查都不会连接机械臂。
 
-  ./mmic install                   安装 Ubuntu 24.04 依赖并构建程序
+  ./mmic dev                       进入团队开发容器，exit 退出
+  ./mmic dev-check                 在开发容器中构建并运行离线测试
+  ./mmic install                   安装 Ubuntu 24.04 宿主机依赖并构建程序
   ./mmic keyboard-test             检查终端的 W/A/S/D 事件，Q 退出
   ./mmic demo                      运行离线抓取演示
   ./mmic xbox-list                 列出手柄及编号
@@ -24,8 +26,24 @@ bad_args() {
     exit 2
 }
 
+if [[ ${MMIC_DEV_CONTAINER:-} == 1 ]]; then
+    case "${1:-}" in
+        dev-check) [[ $# == 1 ]] || bad_args; exec ./scripts/dev-check.sh ;;
+        dev|install|status|xbox)
+            echo '开发容器仅用于离线开发。请在宿主机执行该命令。' >&2
+            exit 2 ;;
+    esac
+fi
+
 case "${1:-}" in
     help|-h|--help|'') usage; exit 0 ;;
+    dev|dev-check)
+        [[ $# == 1 ]] || bad_args
+        export MMIC_UID="$(id -u)" MMIC_GID="$(id -g)"
+        if [[ $1 == dev-check ]]; then
+            exec docker compose -f compose.yaml run --rm --build -T dev ./mmic dev-check
+        fi
+        exec docker compose -f compose.yaml run --rm --build dev ;;
     install)
         [[ $# == 1 ]] || bad_args
         exec ./scripts/install.sh ;;
@@ -50,6 +68,9 @@ case "${1:-}" in
     *) bad_args ;;
 esac
 
+if [[ ${MMIC_DEV_CONTAINER:-} == 1 ]]; then
+    exec cargo run --locked --manifest-path franka-control/Cargo.toml -- "$@"
+fi
 source scripts/dev-env.sh
 controller=./franka-control/target/release/franka-control
 if [[ ! -x $controller ]]; then

@@ -1,6 +1,8 @@
 # MMIC 2026 · 用 Xbox 手柄控制 Franka Panda
 
-在 **Ubuntu 24.04** 上打开项目根目录（能看到 `mmic` 的文件夹），按顺序执行。只想试键盘，做完第 1 步和第 2 步即可。
+**组员离线开发** · 已装 Git 和 Docker Compose 的组员，在仓库根目录运行 `./mmic dev-check` 验证环境，用 `./mmic dev` 进入开发容器。无需执行下面的宿主机安装。[首次下载和 VS Code 配置](docs/development.md)
+
+**工控机和外设测试** · 在 **Ubuntu 24.04** 上打开项目根目录（能看到 `mmic` 的文件夹），按顺序执行。只想试键盘，做完第 1 步和第 2 步即可。
 
 ## 1. 安装并编译
 
@@ -61,4 +63,4 @@
 
 **X** 请求软停止，键盘 **Q** 请求停止并退出。软件停止不能替代实体急停。
 
-[按键、自动抓取与故障处理](franka-control/README.md#xbox-控制) · [ROS 2 监控与录制](docs/deployment.md#humble-监控容器) · [系统架构](docs/architecture.md)
+[按键、自动抓取与故障处理](franka-control/README.md#xbox-控制) · [ROS 2 监控与录制](docs/deployment.md#jazzy-监控容器) · [系统架构](docs/architecture.md)

@@ -42,7 +42,25 @@ jobs:
         run: cargo build --locked --release
       - working-directory: franka-control
         run: cargo run --release --locked -- xbox-list
-  humble:
+  dev:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config -q
+      - run: ./mmic dev-check
+      - name: Check dev container boundaries
+        run: |
+          docker compose run --rm -T dev bash -ec '
+            test "$(id -u)" != 0
+            test -w /workspace
+            test ! -e /dev/input
+            test ! -e /var/run/docker.sock
+            ./mmic xbox-list
+            ./mmic status 192.0.2.1 && exit 1 || test "$?" = 2
+            ./mmic xbox 192.0.2.1 --device 0 && exit 1 || test "$?" = 2
+          '
+          git diff --exit-code
+  jazzy-monitor:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

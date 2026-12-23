@@ -1,0 +1,19 @@
+{
+  "name": "MMIC · Ubuntu 24.04 / ROS 2 Jazzy",
+  "dockerComposeFile": "../compose.yaml",
+  "service": "dev",
+  "workspaceFolder": "/workspace",
+  "remoteUser": "developer",
+  "overrideCommand": true,
+  "shutdownAction": "stopCompose",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "rust-analyzer.linkedProjects": ["franka-control/Cargo.toml"],
+        "rust-analyzer.server.path": "/home/developer/.cargo/bin/rust-analyzer",
+        "python.defaultInterpreterPath": "/opt/mmic/venv/bin/python",
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  }
+}

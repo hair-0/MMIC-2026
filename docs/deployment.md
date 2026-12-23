@@ -1,5 +1,7 @@
 # MMIC 开发及工控机部署
 
+组员日常开发请使用[团队开发容器](development.md)。下面是宿主机开发和工控机部署步骤。
+
 ## Ubuntu 24.04 开发机
 
 首次使用请按[安装指南](install.md)执行 `./mmic install`。日常运行使用 [README 中的命令](../README.md)，`./mmic` 会自动加载项目环境。
@@ -17,7 +19,7 @@ cargo test --locked
 cargo clippy --locked --all-targets
 ```
 
-开发者可在根目录另行运行 `./scripts/setup-dev.sh` 做完整构建。与日常安装相比，它还会构建调试版、执行测试和 Clippy，并在工具链设为浮动 nightly 时尝试将 `franka-control/rust-toolchain.toml` 固定到验证过的发行日期。日常的 `./mmic install` 不会修改这个文件。
+开发者可在根目录执行 `./scripts/setup-dev.sh` 做完整构建。该脚本还会构建调试版并执行测试和 Clippy。宿主机、开发容器和 CI 共用 [Rust 工具链版本](../franka-control/rust-toolchain.toml) 和 Cargo.lock。请在更新工具链时单独提交并验证版本变化。
 
 ### 离线部署
 
@@ -29,7 +31,7 @@ cargo clippy --locked --all-targets
 
 ### 单独验证 ROS 监控包
 
-若已有本机 ROS 2 环境，在只加载一个 ROS 发行版的独立终端运行以下命令。使用系统 Python，避免项目虚拟环境遮蔽 rclpy、PyKDL 或 rosbag2_py。
+若已有本机 ROS 2 环境，在未加载 `scripts/dev-env.sh` 或 Python 虚拟环境的独立终端运行以下命令。使用系统 Python，避免项目虚拟环境遮蔽 rclpy、PyKDL 或 rosbag2_py。
 
 ```bash
 source /opt/ros/jazzy/setup.bash  # Ubuntu 24.04 本机示例
@@ -55,9 +57,9 @@ cargo build --release --locked
 .\target\release\franka-control.exe xbox-test --device 0
 ```
 
-## Humble 监控容器
+## Jazzy 监控容器
 
-需要可访问的 Docker Engine 和 Compose。在项目根目录运行下列命令。脚本将当前用户 UID/GID 传入容器。Ubuntu 22.04 Humble 容器在工作区的 .run 目录绑定状态套接字，录包写入 bags。宿主机无需加载 Humble，也不向容器传递 Jazzy 环境。
+需要可访问的 Docker Engine 和 Compose。在项目根目录运行下列命令。脚本将当前用户 UID/GID 传入容器。Ubuntu 24.04 Jazzy 容器在工作区的 .run 目录绑定状态套接字，录包写入 bags。宿主机无需安装或加载 ROS。请在宿主机执行以下命令。
 
 ```bash
 ./scripts/monitor.sh up

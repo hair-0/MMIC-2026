@@ -4,7 +4,7 @@
 flowchart LR
     X[Xbox 蓝牙或 USB] --> S[SDL2] --> R[宿主机 Rust 控制器]
     R <-->|FCI 专用有线网卡| P[Franka Panda]
-    R -->|Linux Xbox 会话单向状态| B[Humble 容器中的 ROS 2 桥接]
+    R -->|Linux Xbox 会话单向状态| B[Jazzy 容器中的 ROS 2 桥接]
     B --> V[TF 和 RViz2]
     B --> G[rosbag2 录制与回放]
 ```
@@ -30,4 +30,8 @@ Ubuntu 24.04 宿主机直接访问手柄和机器人专用网卡。生产控制�
 
 监视器使用 [MoveIt Panda URDF](https://github.com/moveit/moveit_resources/blob/ros2/panda_description/urdf/panda.urdf) 的 panda_link0、panda_joint1 至 panda_joint7 以及两个手指关节。启动时检查名称，robot_state_publisher 计算 TF。手指位置取总开度的一半，假设标准对称夹爪。TCP 直接使用 FCI 实测位姿，需核对实际工具与模型差异。
 
-容器采用独立网络命名空间，仅启用回环网络。只挂载状态套接字目录和录包目录，图形模式额外挂载 X11。没有运动命令接口、输入设备或 FCI 网卡。请在容器内使用 ROS CLI。Humble 的[官方支持周期](https://www.ros.org/reps/rep-2000.html)到 2027 年 5 月，后续可以独立迁移监控容器。
+监控容器采用独立网络命名空间，仅启用回环网络。只挂载状态套接字目录和录包目录，图形模式额外挂载 X11。没有运动命令接口、输入设备或 FCI 网卡。请在容器内使用 ROS CLI。
+
+## 团队开发
+
+[开发容器](development.md)和监控容器共用 Ubuntu 24.04 / Jazzy 基础镜像。开发容器挂载工作区，在容器中编译和运行离线测试。监控容器构建时复制 ROS 代码，不使用开发容器的编译产物。两者各有独立的回环网络。工控机原生运行 Rust，保留原有的 FCI 连接和状态发送方式。

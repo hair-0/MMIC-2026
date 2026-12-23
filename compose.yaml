@@ -1,0 +1,24 @@
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: dev
+      args:
+        DEV_UID: "${MMIC_UID:-1000}"
+        DEV_GID: "${MMIC_GID:-1000}"
+    working_dir: /workspace
+    init: true
+    stdin_open: true
+    tty: true
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+      ROS_DOMAIN_ID: "47"
+    volumes:
+      - .:/workspace
+      - dev-build:/home/developer/build
+volumes:
+  dev-build:
